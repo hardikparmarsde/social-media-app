@@ -1,135 +1,98 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-brand-50: #f4f3ff;
+  --color-brand-100: #ebe9fe;
+  --color-brand-200: #d9d6fe;
+  --color-brand-400: #9b8afb;
+  --color-brand-500: #7a5af8;
+  --color-brand-600: #6938ef;
+  --color-brand-700: #5925dc;
+  --color-accent-400: #22d3ee;
+}
 
 @layer base {
   :root {
+    --bg: #f7f7fb;
+    --surface: #ffffff;
+    --surface-2: #f1f1f6;
+    --border: #e4e4ec;
+    --text: #15151d;
+    --muted: #6b6b7b;
     color-scheme: light;
   }
-
-  :root.dark {
+  .dark {
+    --bg: #0b0b12;
+    --surface: #13131c;
+    --surface-2: #1b1b27;
+    --border: #262634;
+    --text: #ececf3;
+    --muted: #9696a8;
     color-scheme: dark;
   }
-
-  html,
-  body,
-  #root {
-    height: 100%;
+  html {
+    -webkit-text-size-adjust: 100%;
   }
-
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
-    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial,
-      "Apple Color Emoji", "Segoe UI Emoji";
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
-
-  .dark body {
-    @apply bg-slate-950 text-slate-50;
-  }
-
   ::selection {
-    @apply bg-rose-200;
+    background: color-mix(in oklab, var(--color-brand-500) 30%, transparent);
   }
-
-  .dark ::selection {
-    @apply bg-rose-900/60;
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
   }
 }
 
-@layer components {
-  .app-shell {
-    @apply min-h-screen flex flex-col;
-  }
+@utility surface {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+@utility text-muted {
+  color: var(--muted);
+}
+@utility bg-surface-2 {
+  background: var(--surface-2);
+}
+@utility border-line {
+  border-color: var(--border);
+}
+@utility brand-gradient {
+  background-image: linear-gradient(135deg, #7c3aed 0%, #6366f1 55%, #06b6d4 100%);
+}
 
-  .app-main {
-    @apply flex-1 w-full;
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
   }
-
-  .app-container {
-    @apply mx-auto w-full max-w-6xl px-3 sm:px-6;
-  }
-
-  .app-bg {
-    @apply relative;
-  }
-
-  .app-bg::before {
+}
+@utility skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+  &::after {
     content: "";
-    @apply pointer-events-none absolute inset-0 -z-10;
-    background:
-      radial-gradient(800px 500px at 20% 0%, rgba(244, 63, 94, 0.18), transparent 55%),
-      radial-gradient(900px 550px at 85% 10%, rgba(59, 130, 246, 0.12), transparent 60%),
-      radial-gradient(700px 500px at 50% 95%, rgba(16, 185, 129, 0.10), transparent 60%);
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--text) 6%, transparent), transparent);
+    animation: shimmer 1.4s infinite;
   }
+}
 
-  .dark .app-bg::before {
-    background:
-      radial-gradient(800px 500px at 20% 0%, rgba(244, 63, 94, 0.22), transparent 55%),
-      radial-gradient(900px 550px at 85% 10%, rgba(59, 130, 246, 0.16), transparent 60%),
-      radial-gradient(700px 500px at 50% 95%, rgba(16, 185, 129, 0.12), transparent 60%);
-  }
-
-  .card {
-    @apply rounded-2xl border border-slate-200/70 bg-white shadow-soft;
-  }
-
-  .dark .card {
-    @apply border-slate-800/70 bg-slate-900/60;
-  }
-
-  .card-hover {
-    @apply transition-shadow duration-200 hover:shadow-md;
-  }
-
-  .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition
-      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2
-      disabled:cursor-not-allowed disabled:opacity-50;
-  }
-
-  .btn-primary {
-    @apply bg-rose-500 text-white hover:bg-rose-600;
-  }
-
-  .btn-ghost {
-    @apply bg-transparent text-slate-700 hover:bg-slate-100;
-  }
-
-  .btn-soft {
-    @apply bg-rose-50 text-rose-700 hover:bg-rose-100;
-  }
-
-  .dark .btn-ghost {
-    @apply text-slate-200 hover:bg-slate-800/60;
-  }
-
-  .dark .btn-soft {
-    @apply bg-rose-500/10 text-rose-200 hover:bg-rose-500/15;
-  }
-
-  .input {
-    @apply w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900
-      placeholder:text-slate-400 shadow-sm
-      focus:outline-none focus:ring-2 focus:ring-rose-500/60;
-  }
-
-  .dark .input {
-    @apply border-slate-800 bg-slate-950/40 text-slate-100 placeholder:text-slate-500;
-  }
-
-  .textarea {
-    @apply input min-h-[96px] resize-none;
-  }
-
-  .muted {
-    @apply text-slate-600;
-  }
-
-  .dark .muted {
-    @apply text-slate-400;
-  }
-
-  .break-inside-avoid {
-    break-inside: avoid;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -30,3 +30,10 @@ coverage/
 *.pyc
 *.pyo
 *.class
+# keep the example env file
+!.env.example
+
+# test output
+test-results/
+playwright-report/
+*.tsbuildinfo

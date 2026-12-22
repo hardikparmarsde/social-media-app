@@ -1,97 +1,92 @@
-## LinkSphere (Frontend)
+# LinkSphere
 
-LinkSphere is a social media web app where users can **sign up / sign in**, browse a **feed**, and **create posts**. The UI supports **light/dark theme**, client-side routing, and Redux state management with persistence.
+A social app for sharing what you're building: posts with photos and #tags, threaded comments, likes, follows, a following feed and notifications. Sign in with Google or with email.
 
-- **Backend**: `https://github.com/hardikparmarsde/social-media-api`
-- **Live site**: `https://social-media-app-ochre-gamma.vercel.app/`
+**Live:** https://social-media-app-ochre-gamma.vercel.app · **API:** [hardikparmarsde/social-media-api](https://github.com/hardikparmarsde/social-media-api)
 
-## What the app does
+| Light | Dark |
+| --- | --- |
+| ![Feed, light theme](docs/feed-light.png) | ![Feed, dark theme](docs/feed-dark.png) |
+| ![Profile](docs/profile-light.png) | ![Post with comments](docs/post-dark.png) |
 
-- **Authentication**
-  - Sign up and sign in from `/auth/signup` and `/auth/login`
-  - Stores the authenticated user (including token) in Redux
-  - Automatically logs out if the JWT is expired (checked in the header)
-- **Feed**
-  - `/feed` loads posts (paginated)
-  - Displays posts and allows actions like navigating, liking, etc. (depends on backend capabilities)
-- **Create post**
-  - `/post` is protected (requires auth)
-  - If not signed in, the app shows a modal and routes you to sign in
-- **Theme**
-  - Light/dark toggle in the header
-  - Theme preference is saved in `localStorage` and applied by toggling the `dark` class on `<html>`
+<p align="center">
+  <img src="docs/mobile-feed-light.png" width="260" alt="Feed on a phone, light theme">
+  <img src="docs/mobile-feed-dark.png" width="260" alt="Feed on a phone, dark theme">
+</p>
 
-## How it works (high level)
+## What you can do
 
-### Routing
+- **Sign up in one click with Google**, or with email and password. New accounts pick a username (checked live, with suggestions), add a photo and bio, then follow a few people.
+- **Post** text and a photo (pick, drag in or paste). `#tags`, `@mentions` and links become clickable. Edit or delete your own posts.
+- **Read** an endless feed: *For you* (everyone) or *Following*. Every post has its own page with threaded replies.
+- **Like and follow** with instant feedback; the change is undone if the server says no.
+- **Get notified** when someone likes, comments, replies or follows. The bell shows the unread count.
+- **Search** people and posts, browse trending tags, and see who to follow.
+- **Look around without an account.** Liking or posting asks you to sign in and brings you back afterwards.
+- Light and dark themes, a phone layout with a bottom menu, keyboard-friendly dialogs and visible focus rings.
 
-The app uses React Router:
+## Tech
 
-- `/` redirects to `/feed`
-- `/auth/*` routes are public-only
-- `/feed` is public
-- `/post` is protected by `RequireAuth`
+| | |
+| --- | --- |
+| App | React 19, TypeScript, Vite, React Router 7 |
+| Data | TanStack Query 5: infinite lists, cache updates, optimistic likes and follows |
+| Forms | react-hook-form + Zod |
+| UI | Tailwind CSS 4, lucide icons, sonner toasts, native `<dialog>` |
+| Sign-in | Google Identity Services (`@react-oauth/google`); the API checks the Google token and sets an httpOnly cookie |
+| Tests | Vitest + Testing Library (units), Playwright (whole app against the real API) |
+| CI | GitHub Actions: types, lint, unit tests, build |
 
-### Data flow (Redux)
+**How the parts fit.** The app always calls `/api/...` on its own domain. In development Vite forwards those calls to the API; in production a Vercel rewrite does. Because the browser only ever talks to one site, the session cookie stays first-party and `SameSite=Lax`, and no token is kept in JavaScript or `localStorage`.
 
-1. **UI triggers an action** (e.g. load feed, sign in, create post).
-2. The app dispatches an async thunk from `src/actions/actions`.
-3. The thunk calls the API client (`src/api/`).
-4. Slices in `src/slices/` update Redux state via `extraReducers` (pending/fulfilled/rejected).
-5. Components re-render using `useSelector`.
+Pages other than the home feed load on demand, so the first visit downloads less.
 
-### Persistence (why you still see data after refresh)
+## Run it
 
-The store is configured with persistence (via `redux-persist`). Parts of the Redux state (like `auth` and `posts`) are saved to `localStorage` and rehydrated on app startup.
-
-If you change your encryption/persistence settings, old persisted data can become incompatible—clearing site storage fixes that.
-
-## Project structure (important parts)
+You need Node 22 and the API repo next to this one:
 
 ```
-src/
-  actions/           # async thunks (API calls)
-  api/               # API client (axios)
-  components/        # UI components (Header, Auth, Posts, etc.)
-  slices/            # feature reducers (AuthSlice, PostSlice)
-  store/             # store setup, selectors, constants
-  utils/             # persistence/encryption helpers
-  App.js             # router + page layout
+Projects/
+  social-media-api/
+  social-media-app/   <- this repo
 ```
-
-## Run locally
-
-### 1) Install dependencies
 
 ```bash
-npm install --legacy-peer-deps
+# 1. API with an in-memory database and demo data (no MongoDB to install)
+cd social-media-api && npm install && npm run dev:memory
+
+# 2. This app, in a second terminal
+cd social-media-app && npm install && npm run dev
 ```
 
-### 2) Configure environment variables
+Open http://localhost:5173 and press **Try the demo account** on the sign-in page.
 
-Create `.env` (or copy from `.env.example` if present) and set:
+### Google sign-in (optional)
+
+1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), create an **OAuth client ID** of type *Web application*.
+2. Under *Authorized JavaScript origins* add `http://localhost:5173` and your live domain.
+3. Copy `.env.example` to `.env.local` and set `VITE_GOOGLE_CLIENT_ID`. Give the API the same ID as `GOOGLE_CLIENT_ID`.
+
+Without the ID the Google button is simply hidden and email sign-in still works.
+
+## Tests
 
 ```bash
-REACT_APP_API_URL=http://localhost:5000/api
-REACT_APP_ENCRYPTION_KEY=your-strong-secret-key-at-least-32-chars
+npm test            # unit tests
+npm run test:e2e    # starts the API and the app, then runs the browser tests
+npm run typecheck && npm run lint
 ```
 
-### 3) Start the dev server
+The browser tests sign up a new person, go through onboarding, post, comment, open a tag, sign in with the demo account, like a post, and check that visitors are asked to sign in.
 
-```bash
-npm start
-```
+To refresh the pictures in `docs/`: `SCREENSHOTS=1 npx playwright test screenshots`.
 
-Then open `http://localhost:3000`.
+## Deploy (Vercel)
 
-## Build for production
+- Framework preset **Vite**, build `npm run build`, output `dist`.
+- Environment variable: `VITE_GOOGLE_CLIENT_ID`.
+- `vercel.json` sends `/api/*` to the API on Render and every other path to the app.
 
-```bash
-npm run build
-```
+## License
 
-## Troubleshooting
-
-- **Blank page / `posts.slice is not a function`**
-  - Clear persisted storage in your browser (DevTools → Application → Storage → Clear site data) and reload.
-  - Make sure `.env` has `REACT_APP_ENCRYPTION_KEY` set (and don’t change it without clearing storage).
+MIT
