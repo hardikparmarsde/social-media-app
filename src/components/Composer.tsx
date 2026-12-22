@@ -3,12 +3,11 @@ import { ImagePlus, X } from "lucide-react";
 import { toast } from "sonner";
 import { useCreatePost, useMe } from "../lib/queries";
 import { cn } from "../lib/cn";
+import { IMAGE_TYPES, imageProblem } from "../lib/upload";
 import { Avatar } from "./Avatar";
 import { Button } from "./ui";
 
 const MAX = 2000;
-const MAX_IMAGE = 5 * 1024 * 1024;
-const TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 /** Write a post: text, an optional photo (picked, dropped or pasted), and a live character count. */
 export function Composer({ onPosted, autoFocus }: { onPosted?: () => void; autoFocus?: boolean }) {
@@ -36,8 +35,8 @@ export function Composer({ onPosted, autoFocus }: { onPosted?: () => void; autoF
 
   const pick = (file: File | undefined) => {
     if (!file) return;
-    if (!TYPES.includes(file.type)) return toast.error("Images must be JPG, PNG, WebP or GIF");
-    if (file.size > MAX_IMAGE) return toast.error("Images can be at most 5 MB");
+    const problem = imageProblem(file);
+    if (problem) return toast.error(problem);
     setImage(file);
   };
   const onDrop = (e: DragEvent) => {
@@ -51,10 +50,7 @@ export function Composer({ onPosted, autoFocus }: { onPosted?: () => void; autoF
 
   const submit = () => {
     if (!canPost) return;
-    const form = new FormData();
-    form.set("text", text.trim());
-    if (image) form.set("image", image.file);
-    create.mutate(form, {
+    create.mutate({ text: text.trim(), image: image?.file }, {
       onSuccess: () => {
         setText("");
         setImage(null);
@@ -103,7 +99,7 @@ export function Composer({ onPosted, autoFocus }: { onPosted?: () => void; autoF
             <button type="button" onClick={() => fileInput.current?.click()} className="rounded-full p-2 text-brand-600 hover:bg-brand-500/10 dark:text-brand-400" aria-label="Add a photo">
               <ImagePlus className="size-5" />
             </button>
-            <input ref={fileInput} type="file" accept={TYPES.join(",")} className="hidden" onChange={(e) => (pick(e.target.files?.[0]), (e.target.value = ""))} />
+            <input ref={fileInput} type="file" accept={IMAGE_TYPES.join(",")} className="hidden" onChange={(e) => (pick(e.target.files?.[0]), (e.target.value = ""))} />
             <span className={cn("ml-auto text-sm tabular-nums", left < 0 ? "text-red-500" : left < 100 ? "text-amber-500" : "text-muted")} aria-live="polite">
               {left < 200 ? left : ""}
             </span>

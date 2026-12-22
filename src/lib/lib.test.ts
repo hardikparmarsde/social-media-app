@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { safeNext } from "./next";
 import { compact, timeAgo } from "./time";
+import { imageProblem } from "./upload";
 
 describe("safeNext", () => {
   it("keeps paths on this site", () => {
@@ -31,5 +32,16 @@ describe("compact", () => {
   it("shortens big numbers", () => {
     expect(compact(950)).toBe("950");
     expect(compact(12_300)).toBe("12K");
+  });
+});
+
+describe("imageProblem", () => {
+  const file = (type: string, bytes: number) => new File([new Uint8Array(bytes)], "f", { type });
+  it("accepts photos up to 10 MB", () => {
+    expect(imageProblem(file("image/jpeg", 9 * 1024 * 1024))).toBeNull();
+  });
+  it("refuses bigger files and other types", () => {
+    expect(imageProblem(file("image/png", 11 * 1024 * 1024))).toMatch(/10 MB/);
+    expect(imageProblem(file("application/pdf", 10))).toMatch(/JPG/);
   });
 });

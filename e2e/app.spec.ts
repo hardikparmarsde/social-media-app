@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+
 test("a new person signs up, picks a username, posts and comments", async ({ page }) => {
   const stamp = Date.now().toString(36);
   await page.goto("/signup");
@@ -21,10 +23,14 @@ test("a new person signs up, picks a username, posts and comments", async ({ pag
 
   // Post with a tag
   const text = `Hello from the e2e test ${stamp} #testing`;
-  await page.getByPlaceholder(/What's happening/).fill(text);
+  await page.getByPlaceholder(/What.s happening/).fill(text);
+  await page.locator("input[type=file]").first().setInputFiles({ name: "dot.png", mimeType: "image/png", buffer: Buffer.from(PNG, "base64") });
+  await expect(page.getByAltText("Selected photo")).toBeVisible();
   await page.getByRole("button", { name: "Post", exact: true }).click();
   const post = page.getByRole("article", { name: "Post by Test Person" }).first();
   await expect(post).toContainText(`e2e test ${stamp}`);
+  // The photo loads (naturalWidth is 0 for a broken image).
+  await expect.poll(() => post.locator("img").first().evaluate((img) => (img as { naturalWidth?: number }).naturalWidth ?? 0)).toBeGreaterThan(0);
 
   // Open it and comment
   await post.getByText(`e2e test ${stamp}`).click({ position: { x: 4, y: 4 } });

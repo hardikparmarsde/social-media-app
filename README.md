@@ -17,7 +17,7 @@ A social app for sharing what you're building: posts with photos and #tags, thre
 ## What you can do
 
 - **Sign up in one click with Google**, or with email and password. New accounts pick a username (checked live, with suggestions), add a photo and bio, then follow a few people.
-- **Post** text and a photo (pick, drag in or paste). `#tags`, `@mentions` and links become clickable. Edit or delete your own posts.
+- **Post** text and a photo up to 10 MB (pick, drag in or paste). Photos upload straight from the browser to Cloudinary. `#tags`, `@mentions` and links become clickable. Edit or delete your own posts.
 - **Read** an endless feed: *For you* (everyone) or *Following*. Every post has its own page with threaded replies.
 - **Like and follow** with instant feedback; the change is undone if the server says no.
 - **Get notified** when someone likes, comments, replies or follows. The bell shows the unread count.
@@ -85,7 +85,7 @@ To refresh the pictures in `docs/`: `SCREENSHOTS=1 npx playwright test screensho
 
 - Framework preset **Vite**, build `npm run build`, output `dist`.
 - Environment variable: `VITE_GOOGLE_CLIENT_ID`.
-- `vercel.json` sends `/api/*` to the API on Render and every other path to the app.
+- `vercel.json` sends `/api/*` to the API's own Vercel address and every other path to the app. Change that address there if the API moves.
 
 ## License
 

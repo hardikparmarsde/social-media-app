@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api } from "../lib/api";
 import { keys } from "../lib/queries";
+import { IMAGE_TYPES, imageProblem, withImage } from "../lib/upload";
 import type { Me } from "../lib/types";
 import { Avatar } from "./Avatar";
 import { Spinner } from "./ui";
@@ -12,10 +13,10 @@ export function AvatarPicker({ me }: { me: Me }) {
   const input = useRef<HTMLInputElement>(null);
   const qc = useQueryClient();
   const upload = useMutation({
-    mutationFn: (file: File) => {
-      const form = new FormData();
-      form.set("image", file);
-      return api.post<{ user: Me }>("/users/me/avatar", form);
+    mutationFn: async (file: File) => {
+      const problem = imageProblem(file);
+      if (problem) throw new Error(problem);
+      return api.post<{ user: Me }>("/users/me/avatar", await withImage(file, "avatars"));
     },
     onSuccess: ({ user }) => {
       qc.setQueryData(keys.me, user);
@@ -32,7 +33,7 @@ export function AvatarPicker({ me }: { me: Me }) {
       <input
         ref={input}
         type="file"
-        accept="image/jpeg,image/png,image/webp,image/gif"
+        accept={IMAGE_TYPES.join(",")}
         className="hidden"
         onChange={(e) => {
           const f = e.target.files?.[0];

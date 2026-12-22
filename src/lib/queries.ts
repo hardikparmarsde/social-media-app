@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData, type QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api, ApiError, qs } from "./api";
+import { withImage } from "./upload";
 import type { Comment, Me, Notification, Page, Post, Profile, PublicUser } from "./types";
 
 export const keys = {
@@ -116,7 +117,8 @@ export function useToggleLike() {
 export function useCreatePost() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (form: FormData) => api.post<{ post: Post }>("/posts", form),
+    mutationFn: async ({ text, image }: { text: string; image?: File }) =>
+      api.post<{ post: Post }>("/posts", image ? await withImage(image, "posts", { text }) : { text }),
     onSuccess: ({ post }) => {
       // Show the new post at the top of the feeds that are already loaded.
       qc.setQueriesData<InfiniteData<Page<Post>>>({ queryKey: ["posts"] }, (data) => {
