@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { PageHeader } from "../components/Layout";
 
-const CONTACT = "hrkumar231@gmail.com";
+const CONTACT = "hardikparmar7001@gmail.com";
 const UPDATED = "23 December 2026";
 
 function Doc({ title, children }: { title: string; children: React.ReactNode }) {
