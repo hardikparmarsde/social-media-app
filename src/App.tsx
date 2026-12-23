@@ -19,6 +19,8 @@ const Search = page(() => import("./pages/Search"), "Search");
 const Settings = page(() => import("./pages/Settings"), "Settings");
 const Tag = page(() => import("./pages/Tag"), "Tag");
 const NotFound = page(() => import("./pages/NotFound"), "NotFound");
+const Privacy = page(() => import("./pages/Legal"), "Privacy");
+const Terms = page(() => import("./pages/Legal"), "Terms");
 
 function Root() {
   return (
@@ -54,6 +56,8 @@ const router = createBrowserRouter([
           { path: "/u/:username", element: <ProfilePage /> },
           { path: "/notifications", element: <RequireAuth><Notifications /></RequireAuth> },
           { path: "/settings", element: <RequireAuth><Settings /></RequireAuth> },
+          { path: "/privacy", element: <Privacy /> },
+          { path: "/terms", element: <Terms /> },
           { path: "*", element: <NotFound /> },
         ],
       },

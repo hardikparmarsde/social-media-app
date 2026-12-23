@@ -216,6 +216,10 @@ function RightRail() {
         <a href="https://github.com/hardikparmarsde" className="hover:underline">
           Hardik Parmar
         </a>
+        {" · "}
+        <Link to="/privacy" className="hover:underline">Privacy</Link>
+        {" · "}
+        <Link to="/terms" className="hover:underline">Terms</Link>
       </p>
     </aside>
   );

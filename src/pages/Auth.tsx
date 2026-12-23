@@ -43,6 +43,10 @@ function Shell({ title, subtitle, children, footer }: { title: string; subtitle:
           <p className="mt-1 text-muted">{subtitle}</p>
           <div className="mt-8">{children}</div>
           <p className="mt-8 text-center text-sm text-muted">{footer}</p>
+          <p className="mt-4 text-center text-xs text-muted">
+            By continuing you agree to the <Link to="/terms" className="underline hover:text-[var(--text)]">terms</Link> and{" "}
+            <Link to="/privacy" className="underline hover:text-[var(--text)]">privacy policy</Link>.
+          </p>
         </div>
       </div>
     </div>

@@ -11,6 +11,8 @@ export default defineConfig({
   webServer: [
     {
       command: "npm run dev:memory",
+      // Tests keep photos in the local folder, never in a real Cloudinary or Google account.
+      env: { CLOUDINARY_CLOUD_NAME: "", CLOUDINARY_API_KEY: "", CLOUDINARY_API_SECRET: "", GOOGLE_CLIENT_ID: "" },
       cwd: "../social-media-api",
       url: "http://localhost:5000/health",
       reuseExistingServer: !process.env.CI,
