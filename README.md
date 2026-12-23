@@ -85,7 +85,7 @@ To refresh the pictures in `docs/`: `SCREENSHOTS=1 npx playwright test screensho
 
 - Framework preset **Vite**, build `npm run build`, output `dist`.
 - Environment variable: `VITE_GOOGLE_CLIENT_ID`.
-- `vercel.json` sends `/api/*` to the API's own Vercel address and every other path to the app. Change that address there if the API moves.
+- `vercel.json` sends `/api/*` to the API (`social-media-api-flame.vercel.app`) and every other path to the app. Change that address there if the API moves.
 
 ## License
 
