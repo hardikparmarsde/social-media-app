@@ -2,7 +2,7 @@
 
 A social app for sharing what you're building: posts with photos and #tags, threaded comments, likes, follows, a following feed and notifications. Sign in with Google or with email.
 
-**Live:** https://social-media-app-ochre-gamma.vercel.app · **API:** [hardikparmarsde/social-media-api](https://github.com/hardikparmarsde/social-media-api)
+**Live:** https://linksphere-social.vercel.app · **API:** [hardikparmarsde/social-media-api](https://github.com/hardikparmarsde/social-media-api)
 
 | Light | Dark |
 | --- | --- |

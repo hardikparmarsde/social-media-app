@@ -78,7 +78,7 @@ function Profile({ me, onDone }: { me: Me; onDone: () => void }) {
         label="Username"
         htmlFor="username"
         error={error ?? (current && check.data && !check.data.available ? (check.data.reason ?? "Not available") : undefined)}
-        hint={ok ? `linksphere.app/u/${checked}` : "Letters, numbers and _ only."}
+        hint={ok ? `${location.host}/u/${checked}` : "Letters, numbers and _ only."}
       >
         <div className="relative">
           <span className="absolute top-1/2 left-3.5 -translate-y-1/2 text-muted">@</span>
